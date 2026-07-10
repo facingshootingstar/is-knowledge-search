@@ -1,84 +1,62 @@
-# IS Knowledge Search
+# IS Knowledge Search — Demo Application
 
-A web application for searching and exploring extracted knowledge from Information Systems textbook.
+> Demo UI for the FPT University research project:
+> *"Ontology-based Knowledge Acquisition and Construction for Information Systems Education"*
 
-## Live Demo
+A lightweight client-side search application over 1,110 typed knowledge items extracted from all 15 chapters of Watson's *Information Systems: A Global Text* (2007).
 
-https://facingshootingstar.github.io/is-knowledge-search
+## Architecture
 
-## Overview
+```
+Browser  ────────────────────────────────────────────────
+   │
+   ├── index.html         (Bootstrap 5.3 layout, search panel)
+   ├── styles.css         (FPT-orange palette, type-color-coded cards)
+   ├── app.js             (Fuse.js fuzzy search + filtering + modal)
+   ├── is_knowledge.json  (1,110 items, served statically)
+   └── node_modules/      (fuse.js@7 — also available via CDN)
+```
 
-This application demonstrates the practical use of the verbatim-grounded knowledge ontology extracted from *Information Systems: A Global Text* by Watson et al.
+**Stack rationale (Ponytail rung 5 — use installed dependencies):**
+- Fuse.js v7 — fuzzy search, paper Section 7 explicitly specifies Fuse.js with weighted fields
+- Bootstrap 5.3 — fast responsive layout, paper Section 7 explicitly specifies Bootstrap
+- Static HTML — paper explicitly states "no server-side dependencies" → GitHub Pages compatible
+- Pure Node.js xlsx → JSON conversion (`scripts/xlsx_to_json.js`) — no Python or Excel COM required
 
-## Features
+**No LLM, no vector DB, no server backend** — matches paper Section 7 deployment specification.
 
-- **Fuzzy Search**: Search across 1,110 knowledge items using Fuse.js
-- **Type Filtering**: Filter by knowledge type (Concept, Rule, Method, Problem, Function, Application Problem, Relation)
-- **Chapter Filtering**: Filter by textbook chapter (1-15)
-- **Verbatim Grounding**: Each result includes source citation with chapter and section references
-- **Interactive Cards**: Click any result to view full details in a modal
-
-## Knowledge Types
-
-| Type | Count | Description |
-|------|-------|-------------|
-| Concept | 630 | Definitions and conceptual knowledge |
-| Rule | 216 | Rules, principles, and guidelines |
-| Method | 183 | Procedures and methodologies |
-| Problem | 44 | Problem definitions |
-| Function | 22 | Functional descriptions |
-| Application Problem | 10 | Real-world application problems |
-| Relation | 5 | Relationships between concepts |
-
-## Technology Stack
-
-- HTML5 + CSS3
-- Bootstrap 5.3
-- Fuse.js (fuzzy search)
-- JSON data storage
-- GitHub Pages (deployment)
-
-## Development
-
-To run locally, you'll need a local server (for JSON loading due to CORS):
+## Quick start
 
 ```bash
-# Using Python 3
-python -m http.server 8000
-
-# Or using Node.js
-npx serve
+# from workspace root
+cd public
+npx http-server . -p 8080 -c-1
+# open http://localhost:8080/index.html
 ```
 
-Then open http://localhost:8000 in your browser.
+## Regenerate JSON from Excel
 
-## Data Source
-
-- **Textbook**: Watson, *Information Systems: A Global Text*
-- **Extraction Method**: Verbatim-grounded five-step pipeline
-- **Inter-rater Agreement**: Cohen's κ = 0.84
-
-## Deployment to GitHub Pages
-
-1. Create a new GitHub repository
-2. Push all files from this folder to the repository
-3. Go to Settings > Pages
-4. Select "main" branch and "/ (root)" folder
-5. Save - your site will be live at `https://facingshootingstar.github.io/is-knowledge-search`
-
-## Citation
-
-If you use this knowledge base or the demonstration in your research, please cite:
-
-```bibtex
-@article{is-knowledge-extraction,
-  title={Ontology-based Knowledge Acquisition and Construction for Information Systems Education},
-  author={Nguyen, Thanh Dien and Nguyen, Le Ky Thu and Nguyen, Van Trong Hieu and Nguyen, Van Minh Tam and Nguyen, Ngoc Anh},
-  journal={FPT University Research},
-  year={2026}
-}
+```bash
+# from workspace root
+node scripts/xlsx_to_json.js
+# → public/is_knowledge.json (1,110 items)
 ```
 
-## License
+## Features (matching paper Section 7 specification)
 
-MIT License
+| Feature | Spec from paper | Implementation |
+|---|---|---|
+| Fuzzy full-text search | ✅ Fuse.js with weighted keys | name(0.4) + content(0.3) + keyphrase(0.15) + related(0.1) + chapter(0.05) |
+| Type filter (7 types) | ✅ | Dropdown + clickable chips with count |
+| Chapter filter (1-15) | ✅ | Dropdown with per-chapter count |
+| Verbatim source citation | ✅ | Every card shows full source; modal shows full metadata |
+| Detail modal | ✅ | Click result → modal with all 9 fields |
+
+## Pattern inspirations from 4 reference papers (read on 10/7/2026)
+
+| Pattern | From paper |
+|---|---|
+| Search-by-type filter chips | DAVONI~1.PDF (KBPL-C, RIVF 2023) — quick tag UX |
+| Composite search (keyword + type + chapter) | DAVONI~1.PDF — 3 search box design |
+| Verbatim source on every result | Paper's own contribution (verbatim grounding) |
+| Type-color-coded badges | main.pdf Fig.2 visualization palette |

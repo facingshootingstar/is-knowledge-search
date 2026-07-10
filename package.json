@@ -1,0 +1,18 @@
+{
+  "name": "is-knowledge-search",
+  "version": "1.0.0",
+  "description": "Knowledge search application for Information Systems textbook (Watson 2007). Built as the demonstration application for the FPT University research project on ontology-based knowledge acquisition.",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server public -p 8080 -c-1"
+  },
+  "keywords": ["information-systems", "knowledge-base", "ontology", "search"],
+  "author": "Nguyen Thanh Dien et al.",
+  "license": "MIT",
+  "dependencies": {
+    "fuse.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
