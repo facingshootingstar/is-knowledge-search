@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IS Knowledge Search</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container py-4">
+        <header class="text-center mb-4">
+            <h1 class="display-5 fw-bold text-primary">IS Knowledge Search</h1>
+            <p class="text-muted lead">Search extracted knowledge from Information Systems textbook</p>
+            <div class="badge bg-secondary">1,110 Knowledge Items</div>
+        </header>
+        
+        <!-- Search Box -->
+        <div class="row mb-4">
+            <div class="col-lg-8 mx-auto">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="text-muted" viewBox="0 0 16 16">
+                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                        </svg>
+                    </span>
+                    <input type="text" id="searchInput" class="form-control border-start-0" 
+                           placeholder="Search knowledge... (e.g., 'database', 'normalization', 'SQL')"
+                           autocomplete="off">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filters -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Knowledge Type</label>
+                <select id="typeFilter" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="Concept">Concept (630)</option>
+                    <option value="Rule">Rule (216)</option>
+                    <option value="Method">Method (183)</option>
+                    <option value="Problem">Problem (44)</option>
+                    <option value="Function">Function (22)</option>
+                    <option value="Application Problem">Application Problem (10)</option>
+                    <option value="Relation">Relation (5)</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Chapter</label>
+                <select id="chapterFilter" class="form-select">
+                    <option value="">All Chapters</option>
+                    <option value="1">Chapter 1: Systems Innovator (59)</option>
+                    <option value="2">Chapter 2: Efficiency Effectiveness (47)</option>
+                    <option value="3">Chapter 3: Systems Design (112)</option>
+                    <option value="4">Chapter 4: Process Modeling (96)</option>
+                    <option value="5">Chapter 5: IS Methodologies (49)</option>
+                    <option value="6">Chapter 6: Implementing Systems (40)</option>
+                    <option value="7">Chapter 7: Hardware & Software (62)</option>
+                    <option value="8">Chapter 8: Utilizing Data (46)</option>
+                    <option value="9">Chapter 9: Data Modeling (98)</option>
+                    <option value="10">Chapter 10: B2B Systems (102)</option>
+                    <option value="11">Chapter 11: Peer-to-Peer (68)</option>
+                    <option value="12">Chapter 12: New Org Forms (106)</option>
+                    <option value="13">Chapter 13: IS Security (73)</option>
+                    <option value="14">Chapter 14: Avoiding Failures (94)</option>
+                    <option value="15">Chapter 15: Systems Innovator (58)</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button id="clearBtn" class="btn btn-outline-secondary w-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1H2.5zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5zM8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5zm3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0z"/>
+                    </svg>
+                    Clear Filters
+                </button>
+            </div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="text-center mb-3">
+            <span id="resultCount" class="badge bg-primary fs-6">Loading...</span>
+            <span id="searchTime" class="text-muted ms-2"></span>
+        </div>
+        
+        <!-- Results -->
+        <div id="results" class="row"></div>
+        
+        <!-- No Results Message -->
+        <div id="noResults" class="text-center py-5 d-none">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-muted mb-3" viewBox="0 0 16 16">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                <path d="M4.285 9.567a.5.5 0 0 1 .683.183A3.498 3.498 0 0 0 8 11.5a3.498 3.498 0 0 0 3.032-1.75.5.5 0 1 1 .866.5A4.498 4.498 0 0 1 8 12.5a4.498 4.498 0 0 1-3.898-2.25.5.5 0 0 1 .183-.683z"/>
+            </svg>
+            <h4 class="text-muted">No results found</h4>
+            <p class="text-muted">Try different keywords or filters</p>
+        </div>
+    </div>
+
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center text-muted">
+            <p class="mb-1">Based on Watson, <em>Information Systems: A Global Text</em></p>
+            <p class="mb-0 small">
+                <a href="https://github.com/yourusername/is-knowledge-search" target="_blank">GitHub Repository</a>
+                | Knowledge extracted using verbatim-grounded methodology
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+    <script src="search.js"></script>
+</body>
+</html>
