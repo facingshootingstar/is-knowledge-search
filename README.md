@@ -4,7 +4,7 @@ A web application for searching and exploring extracted knowledge from Informati
 
 ## Live Demo
 
-https://yourusername.github.io/is-knowledge-search
+https://facingshootingstar.github.io/is-knowledge-search
 
 ## Overview
 
@@ -64,7 +64,7 @@ Then open http://localhost:8000 in your browser.
 2. Push all files from this folder to the repository
 3. Go to Settings > Pages
 4. Select "main" branch and "/ (root)" folder
-5. Save - your site will be live at `https://yourusername.github.io/is-knowledge-search`
+5. Save - your site will be live at `https://facingshootingstar.github.io/is-knowledge-search`
 
 ## Citation
 
