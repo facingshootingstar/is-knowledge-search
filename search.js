@@ -1,7 +1,10 @@
-// IS Knowledge Search - JavaScript with Fuse.js
+// IS Knowledge Search - JavaScript with FlexSearch (BM25-like scoring)
+
+// FlexSearch Document Index with BM25-like scoring
+// Configuration: tokenize 'forward', resolution 9, and depth weighting for relevance
 
 let knowledgeData = [];
-let fuse = null;
+let searchIndex = null;
 
 // Initialize the application
 async function init() {
@@ -10,20 +13,32 @@ async function init() {
         const response = await fetch('knowledge.json');
         knowledgeData = await response.json();
         
-        // Initialize Fuse.js for fuzzy search
-        fuse = new Fuse(knowledgeData, {
-            keys: [
-                { name: 'name', weight: 0.4 },
-                { name: 'content', weight: 0.3 },
-                { name: 'type', weight: 0.15 },
-                { name: 'keyphrase', weight: 0.1 },
-                { name: 'related_keyphrases', weight: 0.05 }
-            ],
-            includeScore: true,
-            includeMatches: true,
-            threshold: 0.4,
-            ignoreLocation: true,
-            minMatchCharLength: 2
+        // Initialize FlexSearch Document index with BM25-like scoring
+        // ponytail: using FlexSearch Document for multi-field indexing with relevance tuning
+        searchIndex = new FlexSearch.Document({
+            document: {
+                id: 'id',
+                index: ['name', 'content', 'type', 'keyphrase', 'related_keyphrases'],
+                store: ['name', 'content', 'type', 'chapter', 'chapter_name', 'keyphrase', 'related_keyphrases', 'example', 'source', 'section_id', 'synonym', 'abbreviation']
+            },
+            tokenize: 'forward',      // forward matching for prefix search
+            resolution: 9,             // higher resolution = more precise ranking (BM25-like)
+            cache: true,               // cache index for performance
+            depth: true                // depth weighting for better relevance
+        });
+        
+        // Add all documents to the index
+        knowledgeData.forEach((item, idx) => {
+            searchIndex.add({
+                id: idx,
+                name: item.name || '',
+                content: item.content || '',
+                type: item.type || '',
+                keyphrase: item.keyphrase || '',
+                related_keyphrases: item.related_keyphrases || '',
+                // store full item for rendering
+                ...item
+            });
         });
         
         // Initial render - show first 20 items
@@ -65,19 +80,51 @@ function setupEventListeners() {
     document.getElementById('clearBtn').addEventListener('click', clearFilters);
 }
 
-// Perform search with filters
+// Perform search with filters using FlexSearch
 function performSearch() {
     const searchTerm = document.getElementById('searchInput').value.trim();
     const typeFilter = document.getElementById('typeFilter').value;
     const chapterFilter = document.getElementById('chapterFilter').value;
     
-    let results = knowledgeData;
+    let results = [];
     const startTime = performance.now();
     
-    // Apply fuzzy search if there's a search term
+    // Apply FlexSearch if there's a search term (min 2 chars)
     if (searchTerm.length >= 2) {
-        const searchResults = fuse.search(searchTerm);
-        results = searchResults.map(r => r.item);
+        // Search across all indexed fields
+        const searchResults = searchIndex.search(searchTerm, {
+            limit: 200,        // get more results for filtering
+            enrich: true       // include search metadata
+        });
+        
+        // Aggregate and deduplicate results from all field searches
+        const resultMap = new Map();
+        
+        searchResults.forEach(fieldResult => {
+            if (fieldResult.result) {
+                fieldResult.result.forEach(res => {
+                    if (!resultMap.has(res.id)) {
+                        resultMap.set(res.id, {
+                            id: res.id,
+                            doc: res.doc,
+                            score: 1
+                        });
+                    } else {
+                        // Increment score for multi-field matches (BM25-like boost)
+                        resultMap.get(res.id).score++;
+                    }
+                });
+            }
+        });
+        
+        // Sort by score (higher = better match) and extract docs
+        results = Array.from(resultMap.values())
+            .sort((a, b) => b.score - a.score)
+            .map(r => r.doc);
+        
+    } else {
+        // No search term - show all data sorted by original order
+        results = [...knowledgeData];
     }
     
     // Apply type filter
@@ -129,7 +176,7 @@ function createKnowledgeCard(item, index) {
     card.style.animationDelay = `${index * 0.03}s`;
     
     // Type badge class
-    const typeClass = item.type.replace(/\s+/g, '-');
+    const typeClass = (item.type || '').replace(/\s+/g, '-');
     
     // Truncate content if too long
     let content = item.content || '';
@@ -186,7 +233,7 @@ function showFullContent(item) {
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <span class="badge type-badge type-${item.type.replace(/\s+/g, '-')}">${escapeHtml(item.type)}</span>
+                        <span class="badge type-badge type-${(item.type || '').replace(/\s+/g, '-')}">${escapeHtml(item.type)}</span>
                         <span class="badge bg-secondary">Chapter ${item.chapter}</span>
                     </div>
                     
